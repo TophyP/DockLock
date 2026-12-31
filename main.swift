@@ -39,3 +39,19 @@ func selfTest() -> Bool {
 }
 
 if CommandLine.arguments.contains("--self-test") { exit(selfTest() ? 0 : 1) }
+
+func log(_ s: String) { FileHandle.standardError.write(Data("\(Date()) \(s)\n".utf8)) }
+
+var mainBounds = CGRect.zero
+var otherBounds: [CGRect] = []
+var tap: CFMachPort?
+
+func refreshDisplays() {
+    var ids = [CGDirectDisplayID](repeating: 0, count: 32)
+    var n: UInt32 = 0
+    guard CGGetActiveDisplayList(32, &ids, &n) == .success else { return }
+    let mainID = CGMainDisplayID()
+    mainBounds = CGDisplayBounds(mainID)
+    otherBounds = ids.prefix(Int(n)).filter { $0 != mainID }.map(CGDisplayBounds)
+    log("displays: main \(mainBounds), others \(otherBounds)")
+}
