@@ -15,3 +15,27 @@ func clamp(_ p: CGPoint, main: CGRect, others: [CGRect]) -> CGPoint? {
     if main.contains(below) || others.contains(where: { $0.contains(below) }) { return nil }
     return CGPoint(x: p.x, y: screen.maxY - margin)
 }
+
+func selfTest() -> Bool {
+    let main = CGRect(x: 0, y: 0, width: 1512, height: 982)
+    let above = CGRect(x: -244, y: -1080, width: 1920, height: 1080)
+    let right = CGRect(x: 1512, y: 0, width: 1920, height: 1080)
+    let cases: [(String, CGPoint, [CGRect], CGPoint?)] = [
+        ("left overhang blocked", CGPoint(x: -100, y: -1), [above], CGPoint(x: -100, y: -4)),
+        ("right overhang blocked", CGPoint(x: 1600, y: -0.5), [above], CGPoint(x: 1600, y: -4)),
+        ("passage to main open", CGPoint(x: 700, y: -1), [above], nil),
+        ("middle of other display free", CGPoint(x: -100, y: -500), [above], nil),
+        ("main display bottom free", CGPoint(x: 700, y: 981), [above], nil),
+        ("side-by-side blocked", CGPoint(x: 2000, y: 1079), [right], CGPoint(x: 2000, y: 1076)),
+        ("single display free", CGPoint(x: 700, y: 981), [], nil),
+    ]
+    var ok = true
+    for (name, p, others, want) in cases {
+        let pass = clamp(p, main: main, others: others) == want
+        print(pass ? "PASS" : "FAIL", name)
+        ok = ok && pass
+    }
+    return ok
+}
+
+if CommandLine.arguments.contains("--self-test") { exit(selfTest() ? 0 : 1) }
