@@ -9,7 +9,7 @@ plist="$HOME/Library/LaunchAgents/$label.plist"
 log="$HOME/Library/Logs/DockLock.log"
 
 mkdir -p build "$app/Contents/MacOS" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
-swiftc -O -swift-version 5 main.swift -o build/DockLock
+swiftc -O -swift-version 5 Sources/*.swift -o build/DockLock
 build/DockLock --self-test
 
 launchctl bootout "gui/$UID/$label" 2>/dev/null || true
